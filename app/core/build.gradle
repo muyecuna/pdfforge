@@ -10,14 +10,6 @@ configurations {
 }
 
 dependencies {
-    if (!gradle.ext.disableAdditional) {
-        implementation project(':proprietary')
-    }
-
-    if (gradle.ext.enableSaas) {
-        implementation project(':saas')
-    }
-
     implementation project(':common')
     implementation 'org.springframework.boot:spring-boot-starter-jetty'
     implementation 'org.eclipse.jetty.compression:jetty-compression-server'
@@ -174,18 +166,9 @@ if (project.findProperty('buildWithPortal')?.toString() == 'true') {
 // future portal). Editor-specific paths (src, public, dist, tauri) live one
 // level deeper under frontend/.
 
-// Vite mode: -PfrontendMode > enableSaas > disableAdditional > proprietary.
+// Vite mode: -PfrontendMode > core (pdfforge always builds the core frontend).
 def frontendModeOverride = project.findProperty('frontendMode')?.toString()?.toLowerCase()
-def frontendMode
-if (frontendModeOverride) {
-    frontendMode = frontendModeOverride
-} else if (gradle.ext.enableSaas) {
-    frontendMode = 'saas'
-} else if (gradle.ext.disableAdditional) {
-    frontendMode = 'core'
-} else {
-    frontendMode = 'proprietary'
-}
+def frontendMode = frontendModeOverride ?: 'core'
 def frontendBuildTask = "frontend:build:${frontendMode}"
 
 // Workspace root holds package.json and node_modules (shared across editor /
@@ -379,9 +362,3 @@ if (buildWithFrontend) {
 }
 
 bootJar.dependsOn ':common:jar'
-if (!gradle.ext.disableAdditional) {
-    bootJar.dependsOn ':proprietary:jar'
-}
-if (gradle.ext.enableSaas) {
-    bootJar.dependsOn ':saas:jar'
-}
